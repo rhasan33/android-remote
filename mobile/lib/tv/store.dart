@@ -22,6 +22,9 @@ class TvStore {
   set password(String v) => _p.setString('password', v);
   String get mac => _p.getString('mac') ?? '';
   set mac(String v) => _p.setString('mac', v);
+  /// MAC shown in the TV's certificate (usually its wired MAC), used to guess the Wi-Fi MAC.
+  String get certMac => _p.getString('certMac') ?? '';
+  set certMac(String v) => _p.setString('certMac', v);
   bool get paired => _p.getBool('paired') ?? false;
   set paired(bool v) => _p.setBool('paired', v);
 

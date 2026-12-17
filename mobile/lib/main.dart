@@ -71,32 +71,73 @@ class TvController {
     }
   }
 
-  Future<String> togglePower() async {
-    if (store.isAtv) {
-      try {
-        await atv.sendKey(26);
-        return 'Power';
-      } catch (e) {
-        if (store.mac.isEmpty) rethrow;
-        await TvFinder.wakeOnLan(store.mac, lastIp: store.host);
-        return 'Waking the TV…';
+  List<String> get _macs => TvFinder.wakeMacs(store.mac, store.certMac.isEmpty ? null : store.certMac);
+
+  /// Power button. Turns the TV off if it's on, and on if it's off or in standby.
+  /// [onStatus] gets progress messages while it works.
+  Future<String> togglePower(void Function(String) onStatus) async {
+    if (!store.isAtv) return _togglePowerJointSpace();
+    final a = atv;
+    // 1. TV reachable (on, or in standby with the network still awake)?
+    try {
+      await a.ensureConnected();
+      if (a.isOn == false) {
+        await a.sendKey(AtvRemote.keyWakeup);
+        return 'Turning the TV on';
       }
+      await a.sendKey(AtvRemote.keyPower);
+      return 'Turning the TV off';
+    } catch (_) {
+      a.close();
     }
+    // 2. Deep standby: wake it over Wi-Fi, then wait for it to come up.
+    final macs = _macs;
+    if (macs.isEmpty) {
+      return "The TV is off and the app doesn't know its MAC address. Add it under Settings > Advanced.";
+    }
+    onStatus('Waking the TV…');
+    final start = DateTime.now();
+    var lastWol = DateTime.fromMillisecondsSinceEpoch(0);
+    while (DateTime.now().difference(start) < const Duration(seconds: 30)) {
+      if (DateTime.now().difference(lastWol) > const Duration(seconds: 6)) {
+        lastWol = DateTime.now();
+        await TvFinder.wakeOnLan(macs, tvIp: store.host);
+      }
+      if (await TvFinder.isPortOpen(store.host, 6466, timeout: const Duration(milliseconds: 800))) {
+        onStatus('TV is waking up…');
+        try {
+          await a.ensureConnected();
+          if (a.isOn != true) await a.sendKey(AtvRemote.keyWakeup);
+          return 'TV is on';
+        } catch (_) {
+          a.close();
+        }
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    return "The TV didn't wake up. On the TV, turn on Settings > Wireless and networks > "
+        "Wired or Wi-Fi > Switch on with Wi-Fi (WoWLAN).";
+  }
+
+  Future<String> _togglePowerJointSpace() async {
     String? state;
     try {
       state = await js.getPowerState();
     } catch (_) {}
     if (state == 'On') {
       await js.sendKey(Keys.standby);
-      return 'Switching off';
+      return 'Turning the TV off';
     }
-    if (store.mac.isNotEmpty) await TvFinder.wakeOnLan(store.mac, lastIp: store.host);
-    try {
-      await js.setPowerState(true);
-    } catch (_) {
-      return "TV not reachable. Turn on 'Switch on with Wi-Fi' on the TV.";
+    await TvFinder.wakeOnLan(_macs, tvIp: store.host);
+    for (var i = 0; i < 10; i++) {
+      try {
+        await js.setPowerState(true);
+        return 'Turning the TV on';
+      } catch (_) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
     }
-    return 'Switching on';
+    return "TV not reachable. Turn on 'Switch on with Wi-Fi (WoWLAN)' on the TV.";
   }
 
   void close() {
@@ -225,7 +266,7 @@ class RemoteScreen extends StatelessWidget {
           RoundKey(Icons.power_settings_new, 'Power', color: powerRed, onTap: () async {
             HapticFeedback.mediumImpact();
             try {
-              onStatus(await tv.togglePower());
+              onStatus(await tv.togglePower(onStatus));
             } catch (e) {
               onStatus('$e');
             }
@@ -505,7 +546,7 @@ class _SetupScreenState extends State<SetupScreen> {
             ..protocol = 'atv'
             ..user = ''
             ..password = '';
-          if (store.mac.isEmpty && p.tvMac != null) store.mac = p.tvMac!;
+          if (p.tvMac != null) store.certMac = p.tvMac!;
         }));
       } else {
         final j = JointSpace(tv.host);

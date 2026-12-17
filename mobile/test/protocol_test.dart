@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tv_remote/tv/atv.dart';
 import 'package:tv_remote/tv/der.dart';
+import 'package:tv_remote/tv/discovery.dart';
 import 'package:tv_remote/tv/jointspace.dart';
 import 'package:tv_remote/tv/pb.dart';
 
@@ -52,4 +53,11 @@ void main() {
     c.destroy();
     await server.close();
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('wake MACs: saved one, certificate (wired) one and Wi-Fi guess', () {
+    expect(TvFinder.wakeMacs('', '38:64:07:33:75:7F'), ['38:64:07:33:75:7F', '38:64:07:33:75:80']);
+    expect(TvFinder.wakeMacs('38-64-07-33-75-80', '38:64:07:33:75:7F'), ['38:64:07:33:75:80', '38:64:07:33:75:7F']);
+    expect(TvFinder.wakeMacs('', 'AA:BB:CC:DD:EE:FF'), ['AA:BB:CC:DD:EE:FF', 'AA:BB:CC:DD:EF:00']);
+    expect(TvFinder.wakeMacs('nonsense', null), isEmpty);
+  });
 }

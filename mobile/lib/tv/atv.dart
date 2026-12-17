@@ -277,6 +277,17 @@ class AtvRemote {
     }
   }
 
+  bool get isConnected => _s != null;
+
+  /// Opens the connection if needed. Throws if the TV can't be reached or refuses this phone.
+  Future<void> ensureConnected() async {
+    if (_s != null) return;
+    _connecting ??= _connect().whenComplete(() => _connecting = null);
+    await _connecting;
+  }
+
+  static const keyPower = 26, keySleep = 223, keyWakeup = 224;
+
   /// Sends one key press. [keyCode] is an Android KEYCODE_* number.
   Future<void> sendKey(int keyCode) async {
     for (var attempt = 0; attempt < 2; attempt++) {

@@ -75,25 +75,61 @@ class TvFinder {
     }));
   }
 
-  /// Wake-on-LAN magic packet, to switch the TV on from standby ("Switch on with Wi-Fi" on the TV).
-  static Future<void> wakeOnLan(String mac, {String? lastIp}) async {
-    final parts = mac.split(RegExp('[:-]'));
-    if (parts.length != 6) return;
-    final m = parts.map((p) => int.parse(p, radix: 16)).toList();
-    final packet = [...List.filled(6, 0xff), for (var i = 0; i < 16; i++) ...m];
+  /// MAC addresses worth waking: the saved one, plus the one from the TV's certificate and the
+  /// next one up. Philips TVs put the wired MAC in the certificate, and their Wi-Fi MAC is usually
+  /// that number + 1 (on the 55PUS8107: ...:7F wired, ...:80 Wi-Fi).
+  static List<String> wakeMacs(String saved, String? certMac) {
+    final out = <String>[];
+    void add(String? m) {
+      if (m == null) return;
+      final norm = m.toUpperCase().replaceAll('-', ':');
+      if (RegExp(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$').hasMatch(norm) && !out.contains(norm)) out.add(norm);
+    }
+
+    add(saved);
+    add(certMac);
+    if (certMac != null && certMac.split(':').length == 6) {
+      final v = BigInt.parse(certMac.replaceAll(':', ''), radix: 16) + BigInt.one;
+      final hex = v.toRadixString(16).padLeft(12, '0').toUpperCase();
+      add([for (var i = 0; i < 12; i += 2) hex.substring(i, i + 2)].join(':'));
+    }
+    return out;
+  }
+
+  /// Wake-on-LAN: sends magic packets for each MAC to the broadcast address, the subnet broadcast
+  /// and the TV's own IP, on ports 9 and 7, three times over about 2 seconds. The TV needs
+  /// "Switch on with Wi-Fi (WoWLAN)" turned on. On iPhone, broadcasts need an Apple entitlement,
+  /// so there only the TV's own IP may get through.
+  static Future<void> wakeOnLan(List<String> macs, {String? tvIp}) async {
+    if (macs.isEmpty) return;
+    final packets = <List<int>>[];
+    for (final mac in macs) {
+      final parts = mac.split(RegExp('[:-]'));
+      if (parts.length != 6) continue;
+      final m = parts.map((p) => int.parse(p, radix: 16)).toList();
+      packets.add([...List.filled(6, 0xff), for (var i = 0; i < 16; i++) ...m]);
+    }
+    final targets = <InternetAddress>[InternetAddress('255.255.255.255')];
+    if (tvIp != null && tvIp.contains('.')) {
+      targets.add(InternetAddress('${tvIp.substring(0, tvIp.lastIndexOf('.'))}.255'));
+      targets.add(InternetAddress(tvIp));
+    }
     final s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
     try {
-      s.broadcastEnabled = true;
-      final targets = [InternetAddress('255.255.255.255')];
-      if (lastIp != null && lastIp.isNotEmpty) {
-        targets.add(InternetAddress('${lastIp.substring(0, lastIp.lastIndexOf('.'))}.255'));
-      }
-      for (final t in targets) {
-        for (final port in [9, 7]) {
-          try {
-            s.send(packet, t, port);
-          } catch (_) {}
+      try {
+        s.broadcastEnabled = true;
+      } catch (_) {}
+      for (var round = 0; round < 3; round++) {
+        for (final pkt in packets) {
+          for (final t in targets) {
+            for (final port in [9, 7]) {
+              try {
+                s.send(pkt, t, port);
+              } catch (_) {}
+            }
+          }
         }
+        if (round < 2) await Future<void>.delayed(const Duration(milliseconds: 900));
       }
     } finally {
       s.close();

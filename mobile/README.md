@@ -40,5 +40,15 @@ With a free Apple ID the app stops opening after 7 days and must be installed ag
 account ($99/year) gives 1-year signing and TestFlight.
 
 On first launch iOS asks to allow "local network" access: allow it, or the app can't see the TV.
-Wake-on-LAN (switching the TV on from deep standby) may not work on iPhone, because iOS blocks broadcast
-packets for apps without a special Apple permission.
+
+## Power on and off
+
+- **Off:** the power button sends POWER when the TV says it's on.
+- **On, light standby** (TV still on the network): the app connects and sends WAKEUP.
+- **On, deep standby** (TV off the network): the app sends Wake-on-LAN packets, waits up to 30 s for the TV to
+  come back, then sends WAKEUP. The TV needs **Settings > Wireless and networks > Wired or Wi-Fi > Switch on with
+  Wi-Fi (WoWLAN) = On**. The app wakes the saved MAC, the MAC in the TV's certificate (wired) and that MAC + 1
+  (Philips' Wi-Fi MAC), so it usually needs no manual MAC.
+- **iPhone:** iOS only lets apps send broadcast packets with Apple's multicast entitlement
+  (`com.apple.developer.networking.multicast`, requested from Apple). Without it the app still sends the packet
+  straight to the TV's IP, which works on many routers but not all.
