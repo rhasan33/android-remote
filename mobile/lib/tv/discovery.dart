@@ -86,13 +86,19 @@ class TvFinder {
       if (RegExp(r'^([0-9A-F]{2}:){5}[0-9A-F]{2}$').hasMatch(norm) && !out.contains(norm)) out.add(norm);
     }
 
+    String? next(String? m) {
+      if (m == null) return null;
+      final hex12 = m.toUpperCase().replaceAll(RegExp('[:-]'), '');
+      if (!RegExp(r'^[0-9A-F]{12}$').hasMatch(hex12)) return null;
+      final hex = (BigInt.parse(hex12, radix: 16) + BigInt.one).toRadixString(16).padLeft(12, '0').toUpperCase();
+      return [for (var i = 0; i < 12; i += 2) hex.substring(i, i + 2)].join(':');
+    }
+
+    // Older builds saved the certificate (wired) MAC as "the MAC", so try the next one up for both.
     add(saved);
     add(certMac);
-    if (certMac != null && certMac.split(':').length == 6) {
-      final v = BigInt.parse(certMac.replaceAll(':', ''), radix: 16) + BigInt.one;
-      final hex = v.toRadixString(16).padLeft(12, '0').toUpperCase();
-      add([for (var i = 0; i < 12; i += 2) hex.substring(i, i + 2)].join(':'));
-    }
+    add(next(certMac));
+    add(next(saved));
     return out;
   }
 
