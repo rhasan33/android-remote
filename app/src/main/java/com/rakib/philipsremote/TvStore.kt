@@ -35,6 +35,11 @@ class TvStore(context: Context) {
         get() = prefs.getString("mac", "") ?: ""
         set(v) = prefs.edit().putString("mac", v).apply()
 
+    /** MAC in the TV's certificate (its wired MAC); used to work out the Wi-Fi MAC for wake-up. */
+    var certMac: String
+        get() = prefs.getString("certMac", "") ?: ""
+        set(v) = prefs.edit().putString("certMac", v).apply()
+
     val isAtv get() = protocol == "atv"
     var atvPaired: Boolean
         get() = prefs.getBoolean("atvPaired", false)

@@ -1,6 +1,7 @@
 package com.rakib.philipsremote
 
 import android.content.Context
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -252,18 +253,59 @@ class AtvPairing(private val context: Context, val host: String) {
     }
 }
 
-/** Remote control connection on port 6466. Connects on demand and keeps the connection open. */
+/**
+ * Remote control connection on port 6466. One long-lived connection: it answers the TV's pings,
+ * notices a dead connection (no message from the TV for 20 s; the TV pings about every 5 s) and,
+ * while [keepAlive] is on, reconnects by itself with a growing pause (1 s up to 15 s).
+ */
 class AtvRemote(private val context: Context, val host: String) {
+    enum class State { Disconnected, Connecting, Connected }
+
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(State.Disconnected)
+    val state: kotlinx.coroutines.flow.StateFlow<State> = _state
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     private var sock: SSLSocket? = null
     private var ready = false
     private val lock = Object()
+    private val connectLock = Object()
+    private var reconnectJob: kotlinx.coroutines.Job? = null
+    private var backoffMs = 1000L
 
+    /** True while the remote screen is open: keep the connection up and reconnect when it drops. */
+    @Volatile var keepAlive = false
+        set(v) {
+            field = v
+            if (v) scheduleReconnect(0) else reconnectJob?.cancel()
+        }
+
+    /** What the TV last said about its screen: true = on, false = standby, null = unknown. */
     @Volatile var isOn: Boolean? = null
         private set
 
+    val isConnected get() = sock != null && ready
+
+    /** Connects if needed. Throws if the TV can't be reached or refuses this phone. */
+    fun ensureConnected() {
+        if (isConnected) return
+        synchronized(connectLock) {
+            if (isConnected) return
+            _state.value = State.Connecting
+            try {
+                connect()
+                backoffMs = 1000L
+                _state.value = State.Connected
+            } catch (e: Exception) {
+                _state.value = State.Disconnected
+                throw e
+            }
+        }
+    }
+
     private fun connect() {
+        closeSocket()
         val s = openTls(context, host, 6466)
-        s.soTimeout = 0
+        s.soTimeout = 20_000
         sock = s; ready = false
         Thread({ readLoop(s) }, "atv-remote-reader").apply { isDaemon = true }.start()
         synchronized(lock) {
@@ -275,7 +317,7 @@ class AtvRemote(private val context: Context, val host: String) {
             }
         }
         if (!ready) {
-            close()
+            closeSocket()
             throw TvException("The TV didn't accept this phone. Connect it again from Settings.")
         }
     }
@@ -304,34 +346,78 @@ class AtvRemote(private val context: Context, val host: String) {
             }
         } catch (_: Exception) {
         } finally {
-            synchronized(lock) { if (sock === s) { sock = null; ready = false }; lock.notifyAll() }
+            val wasCurrent: Boolean
+            synchronized(lock) {
+                wasCurrent = sock === s
+                if (wasCurrent) { sock = null; ready = false }
+                lock.notifyAll()
+            }
             runCatching { s.close() }
+            if (wasCurrent) {
+                _state.value = State.Disconnected
+                if (keepAlive) scheduleReconnect(backoffMs)
+            }
         }
     }
 
-    /** Sends one key press. [keyCode] is an Android KEYCODE_* number. */
+    private fun scheduleReconnect(delayMs: Long) {
+        if (reconnectJob?.isActive == true) return
+        reconnectJob = scope.launch {
+            var wait = delayMs
+            while (keepAlive && !isConnected) {
+                if (wait > 0) kotlinx.coroutines.delay(wait)
+                if (!keepAlive) break
+                try {
+                    ensureConnected()
+                } catch (_: Exception) {
+                    backoffMs = (backoffMs * 2).coerceAtMost(15_000L)
+                    wait = backoffMs
+                }
+            }
+        }
+    }
+
+    /** Drops the current connection (for example after the Wi-Fi network changed) and reconnects. */
+    fun reconnectNow() {
+        closeSocket()
+        backoffMs = 1000L
+        if (keepAlive) scheduleReconnect(0)
+    }
+
+    /** Sends one key press. [keyCode] is an Android KEYCODE_* number. Reconnects and resends once if needed. */
     fun sendKey(keyCode: Int) {
         for (attempt in 0..1) {
-            if (sock == null || !ready) connect()
-            val s = sock ?: continue
             try {
+                ensureConnected()
+                val s = sock ?: throw TvException("Not connected")
                 synchronized(this) {
                     Pb.send(s.outputStream, Pb().msg(10, Pb().varint(1, keyCode.toLong()).varint(2, 3)).toBytes())
                 }
                 return
             } catch (e: Exception) {
-                close()
-                if (attempt == 1) throw TvException("Lost the connection to the TV (${e.message})", e)
+                closeSocket()
+                if (attempt == 1) throw (e as? TvException ?: TvException("Lost the connection to the TV (${e.message})", e))
             }
         }
     }
 
+    private fun closeSocket() {
+        val s = synchronized(lock) { sock.also { sock = null; ready = false } }
+        runCatching { s?.close() }
+        _state.value = State.Disconnected
+    }
+
     fun close() {
-        runCatching { sock?.close() }; sock = null; ready = false
+        keepAlive = false
+        closeSocket()
     }
 
     companion object {
         @Volatile var lastPairedMac: String? = null
+
+        const val KEY_POWER = 26
+        const val KEY_SLEEP = 223
+        const val KEY_WAKEUP = 224
 
         /** Android key codes for the JointSpace key names used by the UI. */
         val keyMap = mapOf(
@@ -354,3 +440,21 @@ class AtvRemote(private val context: Context, val host: String) {
     }
 }
 
+
+/** Keeps one [AtvRemote] for the whole app, so the connection survives screen changes. */
+object RemoteHolder {
+    @Volatile private var remote: AtvRemote? = null
+
+    @Synchronized
+    fun get(context: Context, host: String): AtvRemote {
+        remote?.let { if (it.host == host) return it; it.close() }
+        return AtvRemote(context.applicationContext, host).also { remote = it }
+    }
+
+    fun current(): AtvRemote? = remote
+
+    @Synchronized
+    fun reset() {
+        remote?.close(); remote = null
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "assets": {},
+  "config": {
+    "build_asset_types": [
+      "code_assets/code"
+    ],
+    "extensions": {
+      "code_assets": {
+        "android": {
+          "target_ndk_api": 24
+        },
+        "c_compiler": {
+          "ar": "/usr/local/share/android-commandlinetools/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-ar",
+          "cc": "/usr/local/share/android-commandlinetools/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/clang",
+          "ld": "/usr/local/share/android-commandlinetools/ndk/28.2.13676358/toolchains/llvm/prebuilt/darwin-x86_64/bin/ld.lld"
+        },
+        "link_mode_preference": "dynamic",
+        "target_architecture": "arm",
+        "target_os": "android"
+      }
+    },
+    "linking_enabled": true
+  },
+  "out_dir_shared": "/Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/",
+  "out_file": "/Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/objective_c/0fb0154b45/output.json",
+  "package_name": "objective_c",
+  "package_root": "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/",
+  "user_defines": {}
+}

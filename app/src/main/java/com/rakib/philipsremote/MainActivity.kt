@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,18 +98,33 @@ class MainActivity : ComponentActivity() {
         return client().also { cachedClient = it }
     }
 
-    private var atvRemote: AtvRemote? = null
-    private fun atv(): AtvRemote {
-        val r = atvRemote
-        if (r != null && r.host == store.host) return r
-        r?.close()
-        return AtvRemote(applicationContext, store.host).also { atvRemote = it }
+    private fun atv(): AtvRemote = RemoteHolder.get(applicationContext, store.host)
+
+    private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
+
+    override fun onStart() {
+        super.onStart()
+        // Keep one live connection while the app is in front; reconnect when the Wi-Fi changes.
+        if (store.isAtv && store.isPaired) atv().keepAlive = true
+        val cm = getSystemService(android.net.ConnectivityManager::class.java)
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                if (store.isAtv && store.isPaired) RemoteHolder.current()?.reconnectNow()
+            }
+        }
+        runCatching {
+            cm.registerNetworkCallback(
+                android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(), cb)
+            networkCallback = cb
+        }
     }
 
     override fun onStop() {
         super.onStop()
-        // Drop the TV connection while the app is in the background; it reconnects on the next press.
-        Thread { atvRemote?.close() }.start()
+        networkCallback?.let { cb -> runCatching { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(cb) } }
+        networkCallback = null
+        // Let go of the TV while the app is in the background; it reconnects when the app comes back.
+        RemoteHolder.current()?.let { r -> Thread { r.close() }.start() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -165,17 +181,22 @@ class MainActivity : ComponentActivity() {
      * Power: if the TV answers and is On, send Standby. Otherwise wake it with Wake-on-LAN
      * (if a MAC is saved) and ask for powerstate On.
      */
+    private val wakeMacs get() = WakeOnLan.candidateMacs(store.mac, store.certMac)
+    private var powerBusy = false
+
+    /**
+     * Android TV power: on -> POWER (off); light standby (still on the network) -> WAKEUP;
+     * deep standby -> Wake-on-LAN bursts every 5 s, wait up to 40 s for the TV, then WAKEUP.
+     */
     private fun togglePower() {
         if (store.isAtv) {
+            if (powerBusy) return
+            powerBusy = true
             lifecycleScope.launch {
-                status = withContext(Dispatchers.IO) {
-                    runCatching { atv().sendKey(26) }.fold({ "Power" }, {
-                        if (store.mac.isNotBlank()) {
-                            // TV probably in deep standby: wake it over Wi-Fi, then try again.
-                            runCatching { PhilipsTvClient.sendWakeOnLan(store.mac) }
-                            "Waking the TV…"
-                        } else it.message ?: "Error"
-                    })
+                try {
+                    status = withContext(Dispatchers.IO) { atvPower { msg -> lifecycleScope.launch { status = msg } } }
+                } finally {
+                    powerBusy = false
                 }
             }
             return
@@ -199,6 +220,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun atvPower(progress: (String) -> Unit): String {
+        val r = atv()
+        // 1. TV on the network (on, or light standby)?
+        try {
+            r.ensureConnected()
+            return if (r.isOn == false) {
+                r.sendKey(AtvRemote.KEY_WAKEUP); "Turning the TV on"
+            } else {
+                r.sendKey(AtvRemote.KEY_POWER); "Turning the TV off"
+            }
+        } catch (_: Exception) {
+        }
+        // 2. Deep standby: wake it over Wi-Fi and wait for it.
+        val macs = wakeMacs
+        if (macs.isEmpty()) return "The TV is off and its MAC address is unknown. Add it under Settings > Advanced."
+        progress("Waking the TV…")
+        val start = System.currentTimeMillis()
+        var lastWake = 0L
+        while (System.currentTimeMillis() - start < 40_000) {
+            if (System.currentTimeMillis() - lastWake > 5_000) {
+                lastWake = System.currentTimeMillis()
+                runCatching { WakeOnLan.send(applicationContext, macs, store.host) }
+            }
+            if (PhilipsTvClient.isPortOpen(store.host, 6466, 800)) {
+                progress("TV is waking up…")
+                try {
+                    r.ensureConnected()
+                    if (r.isOn != true) r.sendKey(AtvRemote.KEY_WAKEUP)
+                    return "TV is on"
+                } catch (_: Exception) {
+                }
+            }
+            Thread.sleep(1500)
+        }
+        return "The TV didn't respond to the wake-up. On the TV, turn on Settings > Wireless and networks > " +
+            "Wired or Wi-Fi > Switch on with Wi-Fi (WoWLAN)."
+    }
+
     // ------------------------------------------------------------------ Remote screen
 
     @Composable
@@ -210,7 +269,10 @@ class MainActivity : ComponentActivity() {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 RoundKey(Icons.Default.PowerSettingsNew, "Power", color = PowerRed) { togglePower() }
                 Spacer(Modifier.weight(1f))
-                Text(store.name.ifBlank { "Philips TV" }, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(store.name.ifBlank { "Philips TV" }, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    if (store.isAtv) ConnectionIndicator()
+                }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { screen = Screen.Setup }) {
                     Icon(Icons.Default.Settings, "Settings", tint = Color.LightGray)
@@ -247,6 +309,22 @@ class MainActivity : ComponentActivity() {
             }
             Spacer(Modifier.height(16.dp))
             Text(status, color = Color.Gray, fontSize = 13.sp)
+        }
+    }
+
+    /** Small dot + text: connected, reconnecting, or TV off / not reachable. */
+    @Composable
+    private fun ConnectionIndicator() {
+        val st by atv().state.collectAsState()
+        val (color, text) = when (st) {
+            AtvRemote.State.Connected -> Color(0xFF3FB950) to "Connected"
+            AtvRemote.State.Connecting -> Color(0xFFD29922) to "Connecting…"
+            AtvRemote.State.Disconnected -> Color(0xFF8B949E) to "TV off or not reachable"
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(6.dp))
+            Text(text, color = Color.Gray, fontSize = 12.sp)
         }
     }
 
@@ -415,13 +493,11 @@ class MainActivity : ComponentActivity() {
                     if (mac.isNotBlank()) store.mac = mac
                     st.finish(pin)
                     store.host = st.tv.host; store.name = st.tv.name
-                    if (store.mac.isBlank() && st.tv.atv) {
-                        // Android TV mode: the MAC for Wake-on-LAN comes from the TV's certificate name, if present.
-                        AtvRemote.lastPairedMac?.let { store.mac = it }
-                    }
+                    if (st.tv.atv) AtvRemote.lastPairedMac?.let { store.certMac = it }
                     mac = store.mac
                     cachedClient = null
-                    atvRemote?.close(); atvRemote = null
+                    RemoteHolder.reset()
+                    if (store.isAtv) atv().keepAlive = true
                     status = "Connected to ${st.tv.name}"
                     screen = Screen.Remote
                 } catch (e: Exception) {

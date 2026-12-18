@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "encoding": {
+        "file": "/Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/objective_c.dylib",
+        "id": "package:objective_c/objective_c.dylib",
+        "link_mode": {
+          "type": "dynamic_loading_bundle"
+        }
+      },
+      "type": "code_assets/code"
+    }
+  ],
+  "assets_for_linking": {},
+  "dependencies": [
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.c",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.c",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/observer.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_bindings_generated.m",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/observer.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_runtime.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_version.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/analyze_snapshot_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/bin/dart_io_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/bin/native_assets_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_embedder_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_native_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/internal/dart_api_dl_impl.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_tools_api.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/foundation.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/os_version.h",
+    "/Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ffi.h"
+  ],
+  "status": "success",
+  "timestamp": "2026-12-17 20:04:28.000"
+}

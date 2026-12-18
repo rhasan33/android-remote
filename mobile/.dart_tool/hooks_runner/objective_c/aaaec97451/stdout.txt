@@ -1,0 +1,53 @@
+Running `(cd /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/; TMPDIR=/var/folders/8c/r0nz9nxn5ms788xyfqf17gdr0000gn/T/ PATH=/Users/rhasan33/.claude/rm-guard/4e0b2d0119466fe9475558812d676e13:/Users/rhasan33/.opencode/bin:/Users/rhasan33/.pyenv/shims:/Users/rhasan33/.local/bin:/Users/rhasan33/.nvm/versions/node/v22.14.0/bin:/usr/local/bin:/usr/local/sbin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Users/rhasan33/go/bin HOME=/Users/rhasan33 /usr/local/share/flutter/bin/cache/dart-sdk/bin/dart --packages=/Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/package_config.json /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/objective_c/aaaec97451/hook.dill --config=/Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/objective_c/aaaec97451/input.json )`.
+INFO: 2026-12-17 20:04:28.341367: Using compiler /Library/Developer/CommandLineTools/usr/bin/clang from BuildInput.cCompiler.cc.
+
+INFO: 2026-12-17 20:04:28.352130: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.c -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/include/dart_api_dl.c.o
+
+INFO: 2026-12-17 20:04:28.355036: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.c -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.c.o
+
+INFO: 2026-12-17 20:04:28.355549: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/input_stream_adapter.m.o
+
+INFO: 2026-12-17 20:04:28.355944: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.m.o
+
+INFO: 2026-12-17 20:04:28.356250: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/observer.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/observer.m.o
+
+INFO: 2026-12-17 20:04:28.356649: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/ns_number.m.o
+
+INFO: 2026-12-17 20:04:28.357136: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/protocol.m.o
+
+INFO: 2026-12-17 20:04:28.357441: Running: /Library/Developer/CommandLineTools/usr/bin/clang -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -x objective-c -fobjc-arc -c /Users/rhasan33/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_bindings_generated.m -fpic -gline-tables-only -I src -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c_bindings_generated.m.o
+
+INFO: 2026-12-17 20:04:28.945900: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/include/dart_api_dl.c.o
+
+INFO: 2026-12-17 20:04:28.946665: 
+INFO: 2026-12-17 20:04:28.946709: 
+INFO: 2026-12-17 20:04:28.946741: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.c.o
+
+INFO: 2026-12-17 20:04:28.946910: 
+INFO: 2026-12-17 20:04:28.946951: 
+INFO: 2026-12-17 20:04:28.946980: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/observer.m.o
+
+INFO: 2026-12-17 20:04:28.947227: 
+INFO: 2026-12-17 20:04:28.947281: 
+INFO: 2026-12-17 20:04:28.947318: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/protocol.m.o
+
+INFO: 2026-12-17 20:04:29.751229: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/ns_number.m.o
+
+INFO: 2026-12-17 20:04:29.818739: 
+INFO: 2026-12-17 20:04:29.818827: 
+INFO: 2026-12-17 20:04:29.818875: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.m.o
+
+INFO: 2026-12-17 20:04:29.834376: 
+INFO: 2026-12-17 20:04:29.834453: 
+INFO: 2026-12-17 20:04:29.834483: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/input_stream_adapter.m.o
+
+INFO: 2026-12-17 20:04:29.928512: 
+INFO: 2026-12-17 20:04:29.928576: 
+INFO: 2026-12-17 20:04:29.928616: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c_bindings_generated.m.o
+
+INFO: 2026-12-17 20:04:29.929375: Running: /Library/Developer/CommandLineTools/usr/bin/clang -shared -Wl,-encryptable -undefined dynamic_lookup -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -target x86_64-apple-darwin -mmacos-version-min=13 -framework Foundation /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/include/dart_api_dl.c.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.c.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/input_stream_adapter.m.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c.m.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/observer.m.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/ns_number.m.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/protocol.m.o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/obj/src/objective_c_bindings_generated.m.o -o /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/objective_c.dylib
+
+INFO: 2026-12-17 20:04:30.460730: 
+INFO: 2026-12-17 20:04:30.460782: 
+INFO: 2026-12-17 20:04:30.460802: Generated /Users/rhasan33/Projects/philips-tv-remote/mobile/.dart_tool/hooks_runner/shared/objective_c/build/aaaec97451/objective_c.dylib
+

@@ -43,12 +43,25 @@ The app finds the TV on your Wi-Fi by itself and pairs with a code shown on the 
 3. Type the code shown on the TV. The remote opens.
 4. The gear icon opens the connect screen again (to re-pair or pick another TV). If the TV isn't found, "Advanced" lets you type its IP address.
 
-### Switching the TV on
+### Switching the TV on and off
 
-Power **off** always works. Power **on** from standby needs the TV to keep Wi-Fi alive:
+The power button works out what state the TV is in:
 
-- On the TV: Settings > Wireless and networks > Wired or Wi-Fi > **Switch on with Wi-Fi (WoWLAN)** > On.
-- The app sends a Wake-on-LAN packet to the TV's MAC address. It tries to learn the MAC during pairing; you can also type it under "Advanced" (TV: Settings > Wireless and networks > Wired or Wi-Fi > View network settings).
+- **TV on:** turns it off.
+- **Light standby** (TV still on the network): turns it on straight away.
+- **Deep standby** (TV off the network): sends Wake-on-LAN packets every 5 s for up to 40 s and switches the TV on
+  once it answers. The status line shows "Waking the TV…" and then "TV is on".
+
+For the last case the TV must keep its Wi-Fi listening in standby:
+**Settings > Wireless and networks > Wired or Wi-Fi > Switch on with Wi-Fi (WoWLAN) = On.**
+Without it the TV ignores wake-up packets from any app (tested: a 2017 55PUS8107 in deep standby with this
+setting off didn't answer at all). The app wakes the right MAC by itself: the TV's certificate has the wired
+MAC, and the Wi-Fi MAC is the next number up (…:7F wired, …:80 Wi-Fi). You can also type it under "Advanced".
+
+### Connection
+
+While the remote is open the app keeps one connection to the TV, answers its keep-alive pings, and reconnects
+by itself if the connection drops or the Wi-Fi changes. A dot under the TV name shows the state.
 
 ## Build from source
 
